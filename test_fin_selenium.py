@@ -4,6 +4,21 @@ Covers: functional smoke test, ICER capture post-Markov fix, manuscript claim ve
         CONFIG_LIBRARY multi-CONFIG switching (cardiorenal + oncology)
 """
 import sys, io, os, time, re, json
+
+# This file is a standalone end-to-end runner (executes a full Selenium suite at
+# import and calls sys.exit at the end). It is named test_*.py only so it is easy
+# to find; it is NOT a pytest module. If pytest tries to collect it, skip the
+# whole module so we do not launch Chrome or corrupt pytest's stdout capture.
+if "pytest" in sys.modules:
+    import pytest
+    pytest.skip(
+        "test_fin_selenium.py is a standalone Selenium runner; "
+        "run it directly with `python test_fin_selenium.py`.",
+        allow_module_level=True,
+    )
+
+# Re-wrap stdout/stderr as UTF-8 only when run directly (guarded above so this
+# never corrupts pytest's capture machinery).
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8', errors='replace')
 sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding='utf-8', errors='replace')
 
